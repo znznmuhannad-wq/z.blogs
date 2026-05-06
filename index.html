@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z Blogs | Zaina Alissa</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-beige: #f5f2ed;
+            --charcoal: #1a1a1a;
+            --accent-teal: #2d5a5a;
+            --accent-coral: #d66853;
+            --accent-gold: #c5a059;
+            --soft-white: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-beige);
+            color: var(--charcoal);
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .en-font { font-family: 'Playfair Display', serif; }
+        .ar-font { font-family: 'Amiri', serif; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-beige); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-teal); border-radius: 10px; }
+
+        /* Sticky Header */
+        nav {
+            backdrop-filter: blur(12px);
+            background-color: rgba(245, 242, 237, 0.85);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Hero Image Mask */
+        .hero-mask {
+            clip-path: polygon(10% 0, 100% 0%, 90% 100%, 0% 100%);
+        }
+
+        /* Blog Cards */
+        .blog-card {
+            background: var(--soft-white);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .blog-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px -12px rgba(45, 90, 90, 0.15);
+        }
+
+        .card-img-container {
+            overflow: hidden;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .card-img-container img {
+            transition: transform 0.8s ease;
+        }
+
+        .blog-card:hover .card-img-container img {
+            transform: scale(1.08);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 26, 0.98);
+            z-index: 1000;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--bg-beige);
+            margin: 2rem auto;
+            width: 95%;
+            max-width: 1000px;
+            padding: 4rem;
+            border-radius: 24px;
+            position: relative;
+        }
+
+        .article-img {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Typography */
+        .article-content p {
+            font-size: 1.2rem;
+            line-height: 2;
+            margin-bottom: 1.5rem;
+            color: #2c2c2c;
+            text-align: justify;
+        }
+        
+        .article-content h3 {
+            font-size: 2rem;
+            color: var(--accent-teal);
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            border-right: 5px solid var(--accent-coral);
+            padding-right: 15px;
+            font-weight: 800;
+        }
+
+        .article-content h4 {
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .article-content ul {
+            list-style: none;
+            padding-right: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .article-content li {
+            position: relative;
+            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            padding-right: 1.5rem;
+        }
+
+        .article-content li::before {
+            content: "•";
+            color: var(--accent-coral);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-right: -1em;
+            position: absolute;
+            right: 0;
+        }
+
+        .academic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .academic-table th, .academic-table td {
+            padding: 1.2rem;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        .academic-table th {
+            background: var(--accent-teal);
+            color: white;
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-teal);
+            color: white;
+        }
+
+        /* ART PORTFOLIO SPECIFIC STYLES */
+        .portfolio-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+            background: white;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .portfolio-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s ease;
+        }
+
+        .portfolio-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(45, 90, 90, 0.4);
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-overlay span {
+            color: white;
+            border: 2px solid white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: bold;
+            transform: translateY(20px);
+            transition: transform 0.4s ease;
+        }
+
+        .portfolio-item:hover .portfolio-overlay span {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full z-50 py-5 px-8 md:px-16 flex justify-between items-center">
+        <div class="en-font text-2xl font-black tracking-tighter text-[var(--accent-teal)]">Z BLOGS</div>
+        <div class="flex space-x-reverse space-x-8 text-sm font-bold uppercase tracking-widest text-gray-600">
+            <a href="#home" class="hover:text-[var(--accent-coral)] transition-colors">Home</a>
+            <a href="#blog" class="hover:text-[var(--accent-coral)] transition-colors">Blog</a>
+            <a href="#portfolio" class="hover:text-[var(--accent-coral)] transition-colors">Portfolio</a>
+            <a href="#about" class="hover:text-[var(--accent-coral)] transition-colors">About</a>
+            <a href="#resume" class="hover:text-[var(--accent-coral)] transition-colors">Resume</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="min-h-screen flex flex-col md:flex-row items-center justify-center pt-32 pb-16 px-8 md:px-24 relative">
+        <div class="w-full md:w-1/2 flex flex-col items-start space-y-6 order-2 md:order-1 mt-12 md:mt-0">
+            <h1 class="en-font text-7xl md:text-9xl font-black text-[var(--charcoal)]">Z BLOGS</h1>
+            <p class="ar-font text-3xl md:text-4xl text-[var(--accent-teal)] font-medium leading-relaxed">
+                مدونة أكاديمية لعرض الأبحاث في مجال التصميم والفن والإعلام
+            </p>
+            <div class="h-1 w-24 bg-[var(--accent-coral)]"></div>
+            <a href="#blog" class="bg-[var(--charcoal)] text-white px-10 py-4 rounded-full font-bold hover:bg-[var(--accent-teal)] transition-all transform hover:scale-105 shadow-xl inline-block">
+                تصفح الأبحاث
+            </a>
+        </div>
+        <div class="w-full md:w-1/2 flex justify-center order-1 md:order-2">
+            <div class="relative w-80 h-80 md:w-[450px] md:h-[450px]">
+                <img src="https://i.ibb.co/7td6YSGP/20250910-2206-Vibrant-Artistic-Transformation-remix-01k4tg6drcewkva2qtqxwffe22.png" 
+                     alt="Zaina Alissa" 
+                     class="hero-mask w-full h-full object-cover shadow-2xl relative z-10">
+                <div class="absolute -bottom-6 -left-6 bg-[var(--accent-gold)] p-8 rounded-2xl -z-0 w-full h-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FILTERS -->
+    <div class="px-8 md:px-24 py-12 flex flex-wrap justify-center gap-4">
+        <button class="filter-btn active px-8 py-2 rounded-full border border-[var(--accent-teal)] font-bold transition-all" onclick="filterBlog('all')">All</button>
+        <button class="filter-btn px-8 py-2 rounded-full border border-[var(--accent-teal)] font-bold transition-all" onclick="filterBlog('Journalism')">Journalism</button>
+        <button class="filter-btn px-8 py-2 rounded-full border border-[var(--accent-teal)] font-bold transition-all" onclick="filterBlog('Digital')">Digital Design</button>
+        <button class="filter-btn px-8 py-2 rounded-full border border-[var(--accent-teal)] font-bold transition-all" onclick="filterBlog('Print')">Printmaking</button>
+        <button class="filter-btn px-8 py-2 rounded-full border border-[var(--accent-teal)] font-bold transition-all" onclick="filterBlog('Packaging')">Packaging</button>
+        <button class="filter-btn px-8 py-2 rounded-full border border-[var(--accent-teal)] font-bold transition-all" onclick="filterBlog('Strategy')">Media Strategy</button>
+    </div>
+
+    <!-- BLOG GRID -->
+    <section id="blog" class="px-8 md:px-24 py-16">
+        <div id="blogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"></div>
+    </section>
+
+    <!-- ART PORTFOLIO SECTION -->
+    <section id="portfolio" class="px-8 md:px-24 py-24 bg-white/40">
+        <div class="text-center mb-16">
+            <h2 class="en-font text-6xl font-black text-[var(--charcoal)] mb-4">Art Portfolio</h2>
+            <p class="ar-font text-2xl text-[var(--accent-teal)]">مجموعة من الأعمال الفنية والتجارب البصرية</p>
+            <div class="h-1 w-24 bg-[var(--accent-gold)] mx-auto mt-6"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Portfolio Item 1 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/xSqqRxR3/Whats-App-Image-2026-05-06-at-12-12-38-PM-2.jpg')">
+                <img src="https://i.ibb.co/xSqqRxR3/Whats-App-Image-2026-05-06-at-12-12-38-PM-2.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 2 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/0yJzFy68/Whats-App-Image-2026-05-06-at-12-12-34-PM-2.jpg')">
+                <img src="https://i.ibb.co/0yJzFy68/Whats-App-Image-2026-05-06-at-12-12-34-PM-2.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 3 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/8LBN85SY/Whats-App-Image-2026-05-06-at-12-12-35-PM-1.jpg')">
+                <img src="https://i.ibb.co/8LBN85SY/Whats-App-Image-2026-05-06-at-12-12-35-PM-1.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 4 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/ccfZjNWL/Whats-App-Image-2026-05-06-at-12-12-35-PM-2.jpg')">
+                <img src="https://i.ibb.co/ccfZjNWL/Whats-App-Image-2026-05-06-at-12-12-35-PM-2.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 5 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/Q3fPL36Y/Whats-App-Image-2026-05-06-at-12-12-35-PM-4.jpg')">
+                <img src="https://i.ibb.co/Q3fPL36Y/Whats-App-Image-2026-05-06-at-12-12-35-PM-4.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 6 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/Wp5QQ4tQ/Whats-App-Image-2026-05-06-at-12-12-36-PM.jpg')">
+                <img src="https://i.ibb.co/Wp5QQ4tQ/Whats-App-Image-2026-05-06-at-12-12-36-PM.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 7 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/q3T5t0mK/Whats-App-Image-2026-05-06-at-12-12-37-PM.jpg')">
+                <img src="https://i.ibb.co/q3T5t0mK/Whats-App-Image-2026-05-06-at-12-12-37-PM.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+            <!-- Portfolio Item 8 -->
+            <div class="portfolio-item aspect-[4/5]" onclick="openLightbox('https://i.ibb.co/b56C5212/Whats-App-Image-2026-05-06-at-12-12-38-PM.jpg')">
+                <img src="https://i.ibb.co/b56C5212/Whats-App-Image-2026-05-06-at-12-12-38-PM.jpg" alt="Artwork">
+                <div class="portfolio-overlay"><span>View Artwork</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="bg-[var(--accent-teal)] text-white py-24 px-8 md:px-48 my-20 rounded-[80px] mx-8 flex flex-col md:flex-row items-center gap-16">
+        <div class="w-full md:w-1/3">
+            <img src="https://i.ibb.co/7td6YSGP/20250910-2206-Vibrant-Artistic-Transformation-remix-01k4tg6drcewkva2qtqxwffe22.png" 
+                 class="w-full rounded-3xl border-4 border-[var(--accent-gold)] rotate-3 shadow-2xl">
+        </div>
+        <div class="w-full md:w-2/3">
+            <h2 class="en-font text-5xl mb-8">About Zaina</h2>
+            <p class="ar-font text-2xl leading-loose">
+                زينة مهند العيسة هي مصممة متخصصة في مجال التصميم الرقمي والإعلام، تعمل على تطوير مشاريع بصرية تجمع بين الإبداع والوظيفة. تهتم بالبحث في مجالات التصميم، تجربة المستخدم، والتواصل البصري، وتسعى من خلال هذه المدونة إلى توثيق أعمالها الأكاديمية ومشاركتها كمرجع علمي للمهتمين في المجال.
+            </p>
+        </div>
+    </section>
+
+    <!-- RESUME -->
+    <section id="resume" class="px-8 md:px-48 py-24">
+        <h2 class="en-font text-6xl text-center mb-16 text-[var(--accent-teal)]">Curriculum Vitae</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div class="bg-white p-10 rounded-3xl shadow-lg border-t-8 border-[var(--accent-coral)]">
+                <h3 class="ar-font text-3xl font-bold mb-4">نبذة:</h3>
+                <p class="ar-font text-xl text-gray-600">مصممة ومطورة واجهات رقمية بخلفية في التصميم والإعلام، تمتلك خبرة في بناء تجارب بصرية متكاملة.</p>
+            </div>
+            <div class="bg-white p-10 rounded-3xl shadow-lg border-t-8 border-[var(--accent-gold)]">
+                <h3 class="ar-font text-3xl font-bold mb-4">المهارات:</h3>
+                <p class="ar-font text-xl text-gray-600">تصميم جرافيك، UX/UI، تطوير مواقع، تحليل محتوى رقمي</p>
+            </div>
+            <div class="bg-white p-10 rounded-3xl shadow-lg border-t-8 border-[var(--accent-teal)]">
+                <h3 class="ar-font text-3xl font-bold mb-4">البرامج:</h3>
+                <p class="ar-font text-xl text-gray-600">Photoshop، Illustrator، Figma، HTML، CSS، JavaScript</p>
+            </div>
+            <div class="bg-white p-10 rounded-3xl shadow-lg border-t-8 border-[var(--accent-teal)]">
+                <h3 class="ar-font text-3xl font-bold mb-4">الاهتمامات:</h3>
+                <p class="ar-font text-xl text-gray-600">الفن، التصميم، السرد البصري، بناء الهوية</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-20 border-t border-gray-200 text-center">
+        <div class="en-font text-3xl font-black text-[var(--accent-teal)] mb-4">Z BLOGS</div>
+        <p class="text-gray-500 font-bold uppercase tracking-widest mb-2">Designed by Zaina Alissa</p>
+        <p class="text-gray-400">&copy; <span id="year"></span> | All Academic Rights Reserved</p>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="blogModal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="absolute top-8 right-8 text-4xl hover:text-[var(--accent-coral)]" onclick="closeModal()">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        document.getElementById('year').innerText = new Date().getFullYear();
+
+        const researchData = [
+            {
+                id: 6,
+                tag: 'Journalism',
+                category: 'Journalism JW1',
+                title_en: 'Journalism: Resistance & Resilience',
+                title_ar: 'بين الرصاصة والبطيخة: مشهد من فلسطين يوثق التناقض',
+                image: 'https://i.ibb.co/cKBgT7Cs/Picture1.jpg',
+                content: `
+                    ### سياق الصورة
+                    تُظهر الصورة، التي التُقطت ظهر اليوم السبت الموافق 24 أيار 2025، جنديًا إسرائيليًا يصوّب سلاحه نحو شاب فلسطيني يبيع البطيخ في أحد الأسواق، بينما يبتسم الشاب بهدوء وكأنه يسخر من التهديد.
+                    <img src="https://i.ibb.co/cKBgT7Cs/Picture1.jpg" class="article-img">
+
+                    ### المقدمة
+                    في مشهدٍ تختلط فيه تفاصيل الحياة اليومية بمرارة الاحتلال، التُقطت ظهر اليوم السبت، الموافق 24 أيار 2025، صورة في أحد شوارع فلسطين تُظهر جنديًا إسرائيليًا يوجه سلاحًا ضخمًا نحو شاب فلسطيني يجلس على منصة صغيرة يبيع البطيخ. رغم فوهة السلاح الموجهة إلى صدره، لم يبدُ على الشاب أي خوف أو توتر، بل اكتفى بابتسامة هادئة وسيجارة بين أصابعه، وكأنما اعتاد هذا النوع من التهديدات. تحمل الصورة رمزية عميقة لصمود الإنسان الفلسطيني، وتعكس مفارقة صارخة بين عنف المحتل وبساطة المدني، بين فوهة البندقية وقشور البطيخ.
+
+                    ### 1. خبر بسيط
+                    #### جندي إسرائيلي يوجه سلاحه نحو بائع بطيخ فلسطيني ظهر اليوم
+                    ظهر اليوم السبت، الموافق 24 أيار 2025، وجّه جندي إسرائيلي سلاحه نحو شاب فلسطيني يبيع البطيخ في أحد أسواق الضفة الغربية، بينما ظهر الشاب مبتسمًا غير آبهٍ بالموقف.
+
+                    ### 2. خبر موسّع
+                    #### صورة من فلسطين: سلاح مقابل بطيخ.. ابتسامة تتحدى الاحتلال
+                    في لحظة وثّقتها عدسة الكاميرا ظهر اليوم السبت، 24 أيار 2025، في أحد أسواق الضفة الغربية، قام جندي إسرائيلي بتوجيه سلاحه نحو شاب فلسطيني يعمل بائعًا للبطيخ. ورغم التهديد، لم يظهر على الشاب أي ملامح خوف، بل جلس بهدوء مبتسمًا وهو يدخن سيجارته. وانتشرت الصورة على مواقع التواصل كرمز للتحدي والصمود الفلسطيني في وجه القمع اليومي الذي يمارسه الاحتلال.
+
+                    ### 3. خبر مركّب
+                    #### بين فوهة السلاح وقشور البطيخ: مشهد فلسطيني يوثق التناقض ظهر اليوم
+                    شهد أحد أسواق الضفة الغربية ظهر اليوم السبت، الموافق 24 أيار 2025، مشهداً لافتاً، حيث قام جندي إسرائيلي بتصويب سلاحه نحو بائع فلسطيني يجلس بجانب صندوق بطيخ. الشاب، الذي لم يُعرف اسمه، واجه الموقف بابتسامة ساخرة وسيجارة مشتعلة، في مشهد وثّقته صورة لاقت تفاعلاً واسعًا. وفي السياق ذاته، طالبت منظمات حقوقية بوقف الممارسات الاستفزازية التي يتعرض لها المدنيون الفلسطينيون يوميًا تحت الاحتلال.
+
+                    ### 4. خبر بين بين
+                    #### “سلاح وبطيخ”: صورة التُقطت ظهر اليوم تختصر معاناة الفلسطينيين
+                    تداول ناشطون على مواقع التواصل الاجتماعي ظهر اليوم السبت، الموافق 24 أيار 2025، صورة تُظهر جنديًا إسرائيليًا يصوّب سلاحه نحو بائع بطيخ فلسطيني، بينما الأخير يجلس بهدوء مبتسمًا دون أي علامة على الخوف. تحمل الصورة رسالة قوية: الفلسطيني يواجه القمع بابتسامة وصبر، فيما تزداد ممارسات الاحتلال استفزازًا وعنفًا.
+
+                    ### 5. القصة الخبرية الصحفية
+                    #### "بين الرصاصة والبطيخة. لحظة من ظهر هذا اليوم في فلسطين"
+                    في ظهيرة يوم السبت، الرابع والعشرين من أيار 2025، وبين أزقة السوق الشعبي في إحدى مدن الضفة الغربية، جلس أحمد – شاب فلسطيني ثلاثيني – على منصته الخضراء يعرض البطيخ الذي أحضره منذ ساعات الفجر. كعادته، كان يمارس يومه العادي، لكن الاحتلال لا يترك لحظات العادي تمر.
+                    فجأة، تقدم جندي إسرائيلي مدجج بالسلاح. وقف أمامه، ورفع سلاحه الثقيل نحو صدره. لم يكن هناك سبب واضح، فقط استعراض لقوة اعتاد الفلسطينيون رؤيتها يوميًا.
+                    لكن أحمد لم يتحرك. أشعل سيجارته، ووضع يده على فمه، وابتسم. وكأنما يقول للجندي: "أنتَ عابر، أما أنا، فأصمد هنا منذ سنين". التقط أحد المارة المشهد بكاميرته، ليتحول إلى صورة تختصر الواقع: بين فوهة بندقية وصندوق بطيخ، هناك مقاومة من نوع مختلف، مقاومة بالثبات والابتسامة.
+                `
+            },
+            {
+                id: 1,
+                tag: 'Print',
+                category: 'Printmaking',
+                title_en: 'History of Printmaking',
+                title_ar: 'من التقليد إلى الابتكار: استكشاف تطوّر فن الطباعة',
+                image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=1200',
+                content: `
+                    المقدمة: لطالما كان فن الطباعة وسيلة جوهرية في نشر المعرفة والتعبير الفني على مر العصور. يهدف هذا البحث إلى تتبّع التطور التاريخي للطباعة من جذورها التقليدية في الحضارات القديمة إلى ممارساتها المعاصرة.
+
+                    ### تطور الطباعة تاريخيًا (P1)
+                    #### البدايات المبكرة – النقش اليدوي (قبل الميلاد – 500م)
+                    أصول الطباعة يمكن تتبعها إلى حضارات قديمة مثل الصين ومصر، حيث استخدمت أدوات بسيطة لنقش الرموز والزخارف على الأسطح الصلبة.
+                    <img src="https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&q=80&w=800" class="article-img">
+
+                    #### الطباعة على الخشب – Woodblock Printing (الصين – القرن السابع)
+                    أول ثورة فعلية في الطباعة بدأت في الصين، حيث تم تطوير تقنية الطباعة البارزة (Relief Printing).
+                `
+            },
+            {
+                id: 2,
+                tag: 'Strategy',
+                category: 'Media Strategy',
+                title_en: 'Advanced Digital Media',
+                title_ar: 'تطوير استراتيجية محتوى رقمي متكاملة لعلامة "لمسة"',
+                image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1200',
+                content: `
+                    مقدمة (Introduction): يهدف هذا التقرير إلى تطوير استراتيجية محتوى رقمي متكاملة لإطلاق علامة تجارية جديدة للبيع بالتجزئة عبر الإنترنت تحمل اسم "لمسة" (Lamsa).
+
+                    ### تطوير الفكرة العامة والـ Wireframes
+                    تقوم الفكرة على اعتبار المنزل مساحة شعورية حيّة. تم تطوير مخططات الواجهة (Wireframes) لتسهيل تنقّل المستخدم.
+                    <img src="https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&q=80&w=800" class="article-img">
+                `
+            },
+            {
+                id: 3,
+                tag: 'Digital',
+                category: 'Digital Design',
+                title_en: 'Digital Design & UX Excellence',
+                title_ar: 'استكشاف مبادئ التصميم الرقمي وتجربة المستخدم',
+                image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&q=80&w=1200',
+                content: `
+                    المقدمة: التصميم الرقمي هو عملية الجمع بين العناصر البصرية، والوظائف التقنية، وتجربة المستخدم.
+
+                    #### دراسة حالة شوكولاتة (Lindt vs. Today Chocolate)
+                    <table class="academic-table">
+                        <tr><th>العنصر</th><th>Lindt (قوي)</th><th>Today Chocolate (ضعيف)</th></tr>
+                        <tr><td>حجم الخط</td><td>متوازن وواضح</td><td>غير متوازن وصغير</td></tr>
+                        <tr><td>الخطوط</td><td>Sans-serif بسيط وفخم</td><td>خطوط مزخرفة غير مريحة</td></tr>
+                    </table>
+                `
+            },
+            {
+                id: 4,
+                tag: 'Packaging',
+                category: 'Packaging Design',
+                title_en: 'Development of Packaging Design',
+                title_ar: 'تطور وتاريخ تصميم التغليف (Petra Chocolate)',
+                image: 'https://images.unsplash.com/photo-1513267766430-84edd20842c4?auto=format&fit=crop&q=80&w=1200',
+                content: `
+                    مقدمة: تصميم التغليف هو نتاج تداخل بين الوظيفة والجماليات والتسويق، وقد تطوّر بشكل كبير عبر العصور.
+                `
+            },
+            {
+                id: 5,
+                tag: 'Strategy',
+                category: 'Techniques & Processes',
+                title_en: 'Evaluating the Creative Brief',
+                title_ar: 'عملية تقييم الموجز الإبداعي: حملة "غدٌ أخضر"',
+                image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80&w=1200',
+                content: `
+                    مقدمة: عملية تقييم الموجز الإبداعي خطوة أساسية في أي مشروع تصميم ناجح.
+                `
+            },
+            {
+                id: 7,
+                tag: 'Media',
+                category: 'Journalism',
+                title_en: 'Journalism Genres Analysis',
+                title_ar: 'الفرق بين الريبورتاج والتحقيق والتقرير والمقال',
+                image: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80',
+                content: `### الفرق بين الريبورتاج والتحقيق
+يتمحور الفرق الجوهري بين الريبورتاج والتحقيق الصحفي حول طبيعة الهدف الاستقصائي والعمق التحليلي لكل منهما في معالجة القضايا. فالريبورتاج يركز بشكل أساسي على نقل "أجواء" الحدث ورسم صورة حية للمكان والزمان من خلال رصد التفاصيل الإنسانية والمشاهدات المباشرة التي يختبرها الصحفي ميدانيًا. أما التحقيق الصحفي، فإنه يسعى إلى كشف حقائق خفية أو معالجة قضايا فساد ومشاكل هيكلية تتطلب بحثاً طويلاً وتقصياً دقيقاً يتجاوز مجرد الوصف الظاهري. ومن هنا يبرز الريبورتاج كفن يخدم الجانب الوصفي الجمالي لإضفاء الحيوية على المادة الصحفية، بينما يمثل التحقيق الأداة الرقابية الأكثر قوة في يد السلطة الرابعة لكشف المسكوت عنه.
+الرابط: https://institute.aljazeera.net/ar/guide/journalism-genres
+عنوان المصدر: الدليل المرجعي للأجناس الصحفية: من الخبر إلى الاستقصاء
+اسم الكاتب: معهد الجزيرة للإعلام
+تاريخ النشر: 14 سبتمبر 2023
+الوقت: 11:00 صباحاً
+تاريخ الدخول: 18 أبريل 2026
+
+يعتمد الريبورتاج في بنائه المنهجي على "الحواس" والقدرة على الوصف السردي الذي يشرك القارئ في قلب التجربة الميدانية عبر تقنيات القص القصصي. في حين يستند التحقيق الصحفي إلى "الأدلة" والقرائن المادية والوثائق القانونية التي تثبت فرضية معينة يتبناها الصحفي المستقصي منذ بداية رحلة البحث. الصحفي في الريبورتاج يكتفي بكونه شاهداً ذكياً ينقل مشاعر الناس وقصصهم، أما في التحقيق فهو يتحول إلى باحث جنائي يحلل المعطيات والتقاطعات لإثبات جرم أو خلل إداري. وتبرز المصداقية في الريبورتاج من خلال أمانة الوصف وتجسيد الواقع كما هو، بينما تتجلى في التحقيق عبر دقة المواجهة مع الأطراف المعنية وقوة الحجج الوثائقية المقدمة.
+الرابط: https://www.unesco.org/ar/communication-information/investigative-journalism-handbook
+عنوان المصدر: دليل الصحافة الاستقصائية: المنهج والأدوات
+اسم الكاتب: مارك لي هنتر (ترجمة اليونسكو)
+تاريخ النشر: 20 يناير 2024
+الوقت: 09:30 صباحاً
+تاريخ الدخول: 18 أبريل 2026
+
+تتضح الفوارق العملية عند النظر في النماذج الإعلامية، مثل ريبورتاج شبكة "بي بي سي" عن يوميات العيش في مخيمات النازحين مقابل تحقيق "أريج" حول قضايا تلوث المياه. فالأول يلامس العاطفة ويقدم تفاصيل إنسانية عميقة حول نمط الحياة اليومي، والثاني يفكك شبكات معقدة من المصالح عبر تتبع مسارات كيميائية أو إدارية مشبوهة. يحتاج الريبورتاج إلى مهارة لغوية فائقة وقدرة على بناء السيناريو المشوق الذي يجذب القارئ، بينما يتطلب التحقيق مهارات متقدمة في تحليل البيانات والتعامل مع المصادر السرية والمواجهة المباشرة. إن الربط بين الأنواع الصحفية يظهر أن الريبورتاج قد يكون أداة مساعدة داخل تحقيق أوسع، لكنه يظل جنساً صحفياً مستقلاً بوظيفته الإخبارية والجمالية.
+الرابط: https://www.poynter.org/reporting-editing/difference-between-feature-and-investigation
+عنوان المصدر: الفنون الصحفية: الفرق بين السرد القصصي والبحث الاستقصائي
+اسم الكاتب: توم هوانغ
+تاريخ النشر: 11 نوفمبر 2024
+الوقت: 03:15 مساءً
+تاريخ الدخول: 18 أبريل 2026
+
+#### مقارنة تحليلية: الريبورتاج مقابل التحقيق الصحفي
+<table class="academic-table">
+    <tr><th>وجه المقارنة</th><th>الريبورتاج (Reportage)</th><th>التحقيق الصحفي (Investigation)</th></tr>
+    <tr><td>الهدف الجوهري</td><td>نقل صورة حية ووصف أجواء الحدث.</td><td>كشف المستور وإثبات التجاوزات.</td></tr>
+    <tr><td>المنطلق الأساسي</td><td>المشاهدة والملاحظة الميدانية (الحواس).</td><td>الفرضية والبحث عن الأدلة (الوثائق).</td></tr>
+    <tr><td>طبيعة المعالجة</td><td>وصفية، سردية، وتعتمد على "الألوان".</td><td>تحليلية، نقدية، وتعتمد على "البراهين".</td></tr>
+    <tr><td>دور الصحفي</td><td>شاهد، واصف، وقاصّ بارع.</td><td>محقق، باحث، ومراقب للسلطة.</td></tr>
+    <tr><td>الزمن والجهد</td><td>يرتبط بحدث آني أو حالة إنسانية مستمرة.</td><td>يتطلب شهوراً من البحث والتقصي السري.</td></tr>
+</table>
+
+فرض الواقع الرقمي المعاصر تحولات جديدة في إنتاج هذين النوعين عبر توظيف تقنيات الوسائط المتعددة لتعزيز المصداقية والتفاعل مع الجمهور. الريبورتاج الرقمي أصبح يستخدم تقنيات الفيديو 360 درجة والواقع المعزز لزيادة انغماس الجمهور في التجربة الموصوفة بشكل يغني عن القراءة التقليدية. والتحقيق الصحفي الرقمي بات يعتمد بشكل متزايد على خوارزميات تحليل البيانات الضخمة والأدوات مفتوحة المصدر (OSINT) لكشف المعلومات العابرة للحدود الدولية. ورغم هذا التطور التقني، يظل الفصل بين الجانب الوصفي في الريبورتاج والجانب الرقابي في التحقيق هو الضامن الأساسي للحفاظ على التعددية الوظيفية للمؤسسة الإعلامية.
+الرابط: https://www.knightcenter.utexas.edu/digital-journalism-evolution
+عنوان المصدر: تطور الأجناس الصحفية في العصر الرقمي
+اسم الكاتب: د. خوسيه لويس
+تاريخ النشر: 05 مارس 2025
+الوقت: 08:45 صباحاً
+تاريخ الدخول: 18 أبريل 2026
+
+### الفرق بين التقرير والمقال
+يُعد التقرير الصحفي وحدة سردية متكاملة تتجاوز "الخبر" البسيط لتمنح القارئ تجربة بصرية وذهنية من خلال الوصف الدقيق والتفاصيل الميدانية الحية. في المقابل، يمثل المقال الصحفي مختبراً فكرياً يُعيد فيه الكاتب صياغة الواقع بناءً على رؤيته الخاصة وقدرته على استنباط المعاني العميقة من الأحداث الجارية. فبينما يلتزم التقرير بنقل "ما حدث" بأسلوب حيادي يعتمد على تعدد المصادر، ينصب اهتمام المقال على "لماذا حدث" وما هو الموقف الأخلاقي أو السياسي الذي يجب اتخاذه تجاهه. ويتجسد هذا التباين في التغطية الصحفية الحديثة، حيث نجد تقارير "بي بي سي" (BBC) تركز على شهادات الضحايا في الكوارث، بينما تركز مقالات الرأي في "التايمز" (The Times) على نقد السياسات الدولية للتعامل مع تلك الكوارث.
+الرابط: https://www.knightcenter.utexas.edu/ar/journalism-genres-report-vs-article
+عنوان المصدر: دليل الأجناس الصحفية: الفرق بين التقرير الإخباري ومقال الرأي
+اسم الكاتب: د. روسينثال ألفيس
+تاريخ النشر: 10 يناير 2024
+الوقت: 02:00 مساءً
+تاريخ الدخول: 18 أبريل 2026
+
+تعتمد صياغة التقرير الصحفي على "الواقعية التسجيلية" التي تفرض على الصحفي أن يكون ملاحظاً دقيقاً يوثق التفاصيل الصغيرة التي قد تغيب عن الخبر السريع. أما المقال الصحفي، فيقوم على "الذاتية التحليلية" التي تمنح الكاتب حرية استخدام الاستعارات البلاغية والمنطق الجدلي لإثبات وجهة نظره للجمهور المستهدف. إن المصداقية في التقرير تُقاس بمدى أمانة النقل ودقة الأرقام والبيانات الميدانية التي يجمعها الصحفي من قلب الحدث. بينما تُقاس جودة المقال بقوة الحجة المنطقية، والقدرة على الربط بين الملفات المختلفة، والسمعة الفكرية التي يتمتع بها الكاتب في الوسط الإعلامي.
+الرابط: https://www.knightcenter.utexas.edu/ar/journalism-genres-report-vs-article
+عنوان المصدر: دليل الأجناس الصحفية: الفرق بين التقرير الإخباري ومقال الرأي
+اسم الكاتب: د. روسينثال ألفيس
+تاريخ النشر: 10 يناير 2024
+الوقت: 02:00 مساءً
+تاريخ الدخول: 18 أبريل 2026
+
+#### جدول مقارنة معمّق: التقرير الصحفي مقابل المقال الصحفي
+<table class="academic-table">
+    <tr><th>معيار المقارنة</th><th>التقرير الصحفي (Reportage)</th><th>المقال الصحفي (Article/Column)</th></tr>
+    <tr><td>هوية النص</td><td>نص إخباري سردي وصفي.</td><td>نص فكري تحليلي نقدي.</td></tr>
+    <tr><td>دور الكاتب</td><td>"مراسل" يصف ما يراه ويسمعه.</td><td>"مفكر" يحلل ويصدر الأحكام.</td></tr>
+    <tr><td>المصادر</td><td>الشهود، البيانات، المشاهدة، والوثائق.</td><td>الثقافة العامة، التجارب، والمنطق الذهني.</td></tr>
+    <tr><td>التدفق الدرامي</td><td>يبدأ غالباً بوصف مشهد إنساني أو واقعي.</td><td>يبدأ بطرح قضية أو إشكالية فكرية.</td></tr>
+    <tr><td>نوع اللغة</td><td>لغة حسية، تقريرية، واضحة ومباشرة.</td><td>لغة مجردة، بلاغية، وقد تكون صدامية.</td></tr>
+    <tr><td>الارتباط الزمني</td><td>مرتبط بلحظة الحدث وتداعياته المباشرة.</td><td>قد يكون عابراً للأحداث ومرتبطاً بقضايا دائمة.</td></tr>
+</table>
+
+تتضح الفوارق الهيكلية بينهما عند فحص "التحقيق الصحفي" الذي يُعد النسخة الأكثر تعقيداً من التقرير، حيث يشتركان في ضرورة وجود أدلة مادية ملموسة. المقال لا يحتاج إلى "كشف" أسرار أو القيام بجولات سرية، بل يحتاج إلى "تفكيك" المعلومات المتاحة وإعادة تركيبها في قالب فلسفي أو سياسي. فالصحفي في التقرير يعمل كمؤرخ للحظة، يجمع قطع الأحجية ليقدم صورة مكتملة للواقع كما هو دون رتوش. أما كاتب المقال فيعمل كموجه للبوصلة، يستخدم تلك الأحجية ليخبر القارئ عن الاتجاه الذي يجب أن يسلكه في فهمه لهذا الواقع.
+الرابط: https://www.poynter.org/reporting-editing/2023/the-art-of-news-reporting-vs-opinion/
+عنوان المصدر: فن صياغة التقارير مقابل فن كتابة الرأي: حدود فاصلة
+اسم الكاتب: توم هوانغ
+تاريخ النشر: 22 أغسطس 2023
+الوقت: 04:45 مساءً
+تاريخ الدخول: 18 أبريل 2026
+
+تؤدي العلاقة بين التقرير والمقال في الصحافة الرقمية إلى خلق نوع من "التكامل المعرفي"، حيث يستهلك القارئ التقرير ليعرف التفاصيل، ثم ينتقل للمقال ليشكل موقفاً. تلتزم المؤسسات الإعلامية الرصينة بوضع علامة "رأي" (Opinion) واضحة على المقالات لتمييزها عن التقارير الإخبارية حمايةً للموضوعية والمصداقية المهنية. إن التقرير الصحفي الناجح هو الذي يترك القارئ قادراً على وصف الحدث بدقة، بينما المقال الناجح هو الذي يترك القارئ متسلحاً برؤية تحليلية جديدة. هذا الفصل بين "الخبر" و"الرأي" هو ما يحفظ للصحافة دورها كـ "سلطة رابعة" قادرة على التوثيق والتنوير في آن واحد.
+الرابط: https://www.reuters.com/handbook-of-journalism/the-distinction-between-reporting-and-commentary
+عنوان المصدر: دليل رويترز للصحافة: التمييز بين التغطية والتعليق
+اسم الكاتب: هيئة تحرير رويترز
+تاريخ النشر: 11 نوفمبر 2024
+الوقت: 08:00 صباحاً
+تاريخ الدخول: 18 أبريل 2026`
+            }
+        ];
+
+        function renderBlogs(filter = 'all') {
+            const grid = document.getElementById('blogGrid');
+            grid.innerHTML = '';
+            const filtered = filter === 'all' ? researchData : researchData.filter(d => d.tag.includes(filter) || d.category.includes(filter));
+            filtered.forEach(blog => {
+                const words = blog.content.split(/\s+/).length;
+                const readTime = Math.ceil(words / 180);
+                grid.innerHTML += `
+                    <div class="blog-card rounded-3xl p-4 cursor-pointer" onclick="openModal(${blog.id})">
+                        <div class="card-img-container h-64 relative mb-6">
+                            <img src="${blog.image}" class="w-full h-full object-cover">
+                            <span class="absolute top-4 left-4 bg-[var(--accent-coral)] text-white text-xs px-3 py-1 rounded-full font-bold uppercase tracking-widest">${blog.category}</span>
+                        </div>
+                        <div class="px-2">
+                            <h3 class="en-font text-2xl font-bold mb-3">${blog.title_en}</h3>
+                            <p class="ar-font text-xl text-gray-500 mb-6 truncate">${blog.title_ar}</p>
+                            <div class="flex items-center justify-between border-t pt-6 border-gray-100">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://i.ibb.co/7td6YSGP/20250910-2206-Vibrant-Artistic-Transformation-remix-01k4tg6drcewkva2qtqxwffe22.png" class="w-10 h-10 rounded-full object-cover border border-[var(--accent-teal)]">
+                                    <span class="text-xs font-black uppercase text-gray-400">Zaina Alissa</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-[var(--accent-gold)] uppercase tracking-tighter">${readTime} MIN READ</span>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function filterBlog(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderBlogs(category);
+        }
+
+        function openModal(id) {
+            const blog = researchData.find(b => b.id === id);
+            const modal = document.getElementById('blogModal');
+            const body = document.getElementById('modalBody');
+            const today = new Date().toLocaleDateString('en-GB');
+
+            let contentHtml = blog.content.split('\n').map(p => {
+                let text = p.trim();
+                if (text.startsWith('### ')) return `<h3>${text.replace('### ', '')}</h3>`;
+                if (text.startsWith('#### ')) return `<h4>${text.replace('#### ', '')}</h4>`;
+                if (text.startsWith('- ')) return `<li>${text.replace('- ', '')}</li>`;
+                if (text === '') return '';
+                if (text.startsWith('<img') || text.startsWith('<table')) return text;
+                return `<p>${text}</p>`;
+            }).join('');
+            contentHtml = contentHtml.replace(/(<li>.*?<\/li>)/g, '<ul>$1</ul>').replace(/<\/ul><ul>/g, '');
+
+            body.innerHTML = `
+                <div class="text-center mb-12">
+                    <span class="bg-[var(--accent-teal)] text-white px-6 py-1 rounded-full font-bold text-sm uppercase tracking-widest mb-6 inline-block">${blog.category}</span>
+                    <h1 class="en-font text-5xl md:text-6xl font-black mb-4">${blog.title_en}</h1>
+                    <h2 class="ar-font text-3xl text-[var(--accent-coral)] mb-8">${blog.title_ar}</h2>
+                    <div class="flex justify-center items-center gap-8 border-y py-4 border-gray-200">
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.ibb.co/7td6YSGP/20250910-2206-Vibrant-Artistic-Transformation-remix-01k4tg6drcewkva2qtqxwffe22.png" class="w-12 h-12 rounded-full object-cover">
+                            <div class="text-left">
+                                <p class="text-xs font-black uppercase">Zaina Alissa</p>
+                                <p class="text-xs text-gray-400 uppercase">Author</p>
+                            </div>
+                        </div>
+                        <div class="text-left"><p class="text-xs font-black uppercase">${today}</p><p class="text-xs text-gray-400 uppercase">Published</p></div>
+                    </div>
+                </div>
+                <div class="article-content ar-font" dir="rtl">${contentHtml}</div>`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openLightbox(imgSrc) {
+            const modal = document.getElementById('blogModal');
+            const body = document.getElementById('modalBody');
+            body.innerHTML = `<img src="${imgSrc}" class="w-full h-auto rounded-3xl shadow-2xl">`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('blogModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.onload = () => renderBlogs();
+    </script>
+</body>
+</html>
